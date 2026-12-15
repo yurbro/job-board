@@ -8,7 +8,7 @@
   :root {
     --fg:#1f2328; --muted:#656d76; --line:#e3e7ec; --bg:#f6f8fa; --card:#fff;
     --accent:#1f5fae; --urgent:#c2410c; --soon:#d97706; --ok:#15803d; --past:#9ca3af;
-    --r-msca:#1f5fae; --r-eu:#0e7490; --r-uk:#7c3aed; --r-hk:#be185d; --r-sg:#b45309; --r-cn:#b91c1c;
+    --r-msca:#1f5fae; --r-eu:#0e7490; --r-uk:#7c3aed; --r-hk:#be185d; --r-sg:#b45309; --r-cn:#b91c1c; --r-us:#1e3a8a; --r-jp:#6b7280;
   }
   * { box-sizing:border-box; }
   body { margin:0; font:15px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif; color:var(--fg); background:var(--bg); }
@@ -94,7 +94,7 @@
 </div>
 
 <script>
-const REGION_COLOR = {"MSCA":"var(--r-msca)","欧洲":"var(--r-eu)","英国":"var(--r-uk)","香港":"var(--r-hk)","新加坡":"var(--r-sg)","国内高校":"var(--r-cn)"};
+const REGION_COLOR = {"MSCA":"var(--r-msca)","欧洲":"var(--r-eu)","英国":"var(--r-uk)","香港":"var(--r-hk)","新加坡":"var(--r-sg)","国内高校":"var(--r-cn)","美国":"var(--r-us)","日本":"var(--r-jp)"};
 const STATUSES = ["未标记","感兴趣","准备中","已投递","面试","放弃"];
 const BOARD_COLS = ["感兴趣","准备中","已投递","面试","放弃"];
 const today = new Date(); today.setHours(0,0,0,0);
