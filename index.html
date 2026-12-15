@@ -6,85 +6,100 @@
 <title>招聘追踪 · 自动化 / 控制 / AI</title>
 <style>
   :root {
-    --fg:#1f2328; --muted:#656d76; --line:#e3e7ec; --bg:#f6f8fa; --card:#fff;
-    --accent:#1f5fae; --urgent:#c2410c; --soon:#d97706; --ok:#15803d; --past:#9ca3af;
-    --r-msca:#1f5fae; --r-eu:#0e7490; --r-uk:#7c3aed; --r-hk:#be185d; --r-sg:#b45309; --r-cn:#b91c1c; --r-us:#1e3a8a; --r-jp:#6b7280;
+    --fg:#111; --muted:#6e6e73; --faint:#a1a1a6; --line:#e5e5ea; --bg:#fbfbfd; --card:#fff;
+    --accent:#0a3d91; --urgent:#b3261e; --soon:#b06000; --ok:#0a3d91; --past:#a1a1a6;
+    --r-msca:#0a3d91; --r-eu:#3a6fb0; --r-uk:#6d8fbf; --r-us:#1c2b4a; --r-jp:#8e9bb3;
+    --r-hk:#5f6b7a; --r-sg:#9aa3ae; --r-cn:#b3261e;
+    --serif:"Noto Serif SC","Source Han Serif SC","Songti SC",Georgia,serif;
   }
   * { box-sizing:border-box; }
-  body { margin:0; font:15px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif; color:var(--fg); background:var(--bg); }
-  .wrap { max-width:1080px; margin:auto; padding:0 20px; }
-  header { padding:28px 0 8px; }
-  h1 { margin:0; font-size:26px; }
+  body { margin:0; font:15px/1.65 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif; color:var(--fg); background:var(--bg); -webkit-font-smoothing:antialiased; }
+  .wrap { max-width:1120px; margin:auto; padding:0 32px; }
+  header { padding:64px 0 8px; }
+  .eyebrow { font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); font-weight:600; }
+  h1 { margin:6px 0 6px; font-family:var(--serif); font-weight:600; font-size:40px; letter-spacing:-.01em; line-height:1.15; }
   .sub { color:var(--muted); font-size:14px; }
-  h2 { font-size:15px; margin:24px 0 10px; color:var(--muted); font-weight:600; }
+  h2 { font-family:var(--serif); font-weight:600; font-size:20px; margin:56px 0 4px; color:var(--fg); }
+  .h2sub { color:var(--muted); font-size:13px; margin-bottom:16px; }
 
-  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:16px; }
-  .stat { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; cursor:pointer; }
-  .stat:hover { border-color:var(--accent); }
-  .stat .n { font-size:28px; font-weight:700; line-height:1.2; font-variant-numeric:tabular-nums; }
-  .stat .l { font-size:13px; color:var(--muted); }
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); margin-top:40px; border-top:1px solid var(--fg); }
+  .stat { padding:20px 20px 18px 0; cursor:pointer; border-right:1px solid var(--line); padding-left:20px; }
+  .stat:first-child { padding-left:0; } .stat:last-child { border-right:0; }
+  .stat .n { font-family:var(--serif); font-size:44px; font-weight:500; line-height:1.1; font-variant-numeric:tabular-nums; }
+  .stat .l { font-size:13px; color:var(--muted); margin-top:4px; }
+  .stat:hover .l { color:var(--accent); }
   .stat.urgent .n { color:var(--urgent); }
-  .stat.new .n { color:var(--ok); }
-  .bars { display:flex; height:8px; border-radius:4px; overflow:hidden; margin-top:8px; background:var(--bg); }
+  .bars { display:flex; height:3px; margin-top:12px; background:var(--line); gap:2px; }
 
-  .tl { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 16px 4px; overflow-x:auto; }
+  .tl { background:var(--card); border-radius:18px; padding:20px 24px 8px; overflow-x:auto; box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.04); }
   .tl svg { display:block; min-width:640px; width:100%; }
   .tl .dot { cursor:pointer; }
-  .tl .dot:hover circle { r:9; }
+  .legend { font-size:12px; color:var(--muted); padding:4px 0 10px; }
 
-  .controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:20px 0 12px; }
-  .chip { border:1px solid var(--line); background:var(--card); padding:4px 12px; border-radius:16px; cursor:pointer; font:inherit; font-size:13px; color:var(--fg); }
-  .chip.on { background:var(--accent); color:#fff; border-color:var(--accent); }
-  .lbl { font-size:12px; color:var(--muted); }
-  .row2 { display:flex; gap:8px; width:100%; align-items:center; }
-  .col .card .top { flex-direction:column; } .col .card .cd { text-align:left; } .col .card .cd b { display:inline; margin-right:6px; font-size:14px; }
-  .col .card .tags .tag:not(.region) { display:none; }
-  .sep { width:1px; height:22px; background:var(--line); margin:0 4px; }
-  input[type=search], select { font:inherit; font-size:13px; padding:5px 10px; border:1px solid var(--line); border-radius:8px; background:var(--card); }
+  .controls { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:56px 0 20px; }
+  .lbl { font-size:12px; color:var(--faint); margin-right:2px; }
+  .chip { border:0; background:transparent; padding:5px 12px; border-radius:980px; cursor:pointer; font:inherit; font-size:13px; color:var(--muted); }
+  .chip:hover { color:var(--fg); }
+  .chip.on { background:var(--fg); color:#fff; }
+  .sep { width:1px; height:18px; background:var(--line); margin:0 10px; }
+  .row2 { display:flex; gap:10px; width:100%; align-items:center; margin-top:10px; }
+  input[type=search], select { font:inherit; font-size:13px; padding:8px 14px; border:1px solid var(--line); border-radius:980px; background:var(--card); color:var(--fg); outline:none; }
+  input[type=search]:focus { border-color:var(--accent); }
   input[type=search] { flex:1; min-width:160px; }
+  .seg { display:inline-flex; background:#ececf0; border-radius:980px; padding:3px; }
+  .seg .chip.on { background:#fff; color:var(--fg); box-shadow:0 1px 3px rgba(0,0,0,.12); }
 
-  .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:12px; }
-  .card { background:var(--card); border:1px solid var(--line); border-left:4px solid var(--line); border-radius:10px; padding:14px 16px; display:flex; flex-direction:column; gap:6px; }
-  .card.flash { box-shadow:0 0 0 3px var(--accent); }
+  .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); gap:20px; }
+  .card { background:var(--card); border-radius:18px; padding:24px 24px 18px; display:flex; flex-direction:column; gap:8px; box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.04); transition:box-shadow .2s, transform .2s; }
+  .card:hover { box-shadow:0 2px 4px rgba(0,0,0,.05),0 16px 40px rgba(0,0,0,.08); transform:translateY(-2px); }
+  .card.flash { box-shadow:0 0 0 2px var(--accent); }
   .card.past { opacity:.5; }
-  .top { display:flex; justify-content:space-between; gap:8px; align-items:flex-start; }
-  .tags { display:flex; gap:6px; flex-wrap:wrap; font-size:12px; }
-  .tag { padding:0 7px; border-radius:4px; background:var(--bg); color:var(--muted); }
-  .tag.region { color:#fff; }
-  .tag.new { background:var(--ok); color:#fff; }
-  .cd { text-align:right; white-space:nowrap; font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; }
-  .cd b { display:block; font-size:18px; color:var(--fg); }
+  .top { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; }
+  .meta { font-size:12px; color:var(--muted); letter-spacing:.02em; }
+  .meta .rg { font-weight:600; letter-spacing:.08em; text-transform:uppercase; }
+  .meta .dotsep { color:var(--faint); margin:0 6px; }
+  .meta .new { color:var(--accent); font-weight:600; }
+  .cd { text-align:right; white-space:nowrap; font-size:12px; color:var(--faint); font-variant-numeric:tabular-nums; line-height:1.3; }
+  .cd b { display:block; font-family:var(--serif); font-size:26px; font-weight:500; color:var(--fg); }
+  .cd b small { font-family:inherit; font-size:13px; color:var(--muted); margin-left:2px; }
   .cd.urgent b { color:var(--urgent); } .cd.soon b { color:var(--soon); }
-  .org { font-weight:600; }
-  .title a { color:var(--accent); text-decoration:none; } .title a:hover { text-decoration:underline; }
-  .stars { color:#f59e0b; letter-spacing:1px; font-size:14px; }
-  .stars span { color:#e5e7eb; }
+  .org { font-family:var(--serif); font-weight:600; font-size:18px; line-height:1.35; margin-top:4px; }
+  .title a { color:var(--fg); text-decoration:none; font-size:14px; }
+  .title a:hover { color:var(--accent); }
+  .title a::after { content:" ›"; color:var(--accent); }
+  .match { display:flex; align-items:center; gap:10px; font-size:12px; color:var(--muted); margin-top:6px; }
+  .mbar { display:flex; gap:3px; } .mbar i { width:18px; height:3px; background:var(--line); border-radius:2px; }
+  .mbar i.f { background:var(--accent); }
   .why { font-size:13px; color:var(--muted); }
-  .foot { display:flex; gap:8px; align-items:center; margin-top:4px; }
-  .foot select { font-size:12px; padding:3px 6px; }
-  .btn { font:inherit; font-size:12px; border:1px solid var(--line); background:var(--card); border-radius:6px; padding:3px 8px; cursor:pointer; color:var(--fg); }
-  .btn:hover { border-color:var(--accent); color:var(--accent); }
+  .foot { display:flex; gap:8px; align-items:center; margin-top:auto; padding-top:14px; border-top:1px solid var(--line); }
+  .foot select { font-size:12px; padding:4px 10px; }
+  .btn { font:inherit; font-size:12px; border:0; background:transparent; padding:4px 8px; cursor:pointer; color:var(--accent); }
+  .btn:hover { text-decoration:underline; }
 
-  .board { display:grid; grid-template-columns:repeat(5,minmax(180px,1fr)); gap:10px; overflow-x:auto; }
-  .col { background:#eef1f4; border-radius:10px; padding:10px; min-height:160px; }
-  .col h3 { margin:0 0 8px; font-size:13px; display:flex; justify-content:space-between; }
-  .col .card { padding:10px 12px; font-size:13px; }
-  .col .card .why, .col .card .stars { display:none; }
-  .col.drop { outline:2px dashed var(--accent); }
+  .board { display:grid; grid-template-columns:repeat(5,minmax(190px,1fr)); gap:14px; overflow-x:auto; }
+  .col { border-top:1px solid var(--fg); padding:12px 0; min-height:180px; }
+  .col h3 { margin:0 0 12px; font-family:var(--serif); font-weight:600; font-size:15px; display:flex; justify-content:space-between; }
+  .col h3 span { color:var(--faint); font-family:inherit; font-weight:400; }
+  .col .card { padding:16px; font-size:13px; margin-bottom:12px; border-radius:14px; }
+  .col .card .org { font-size:15px; }
+  .col .card .why, .col .card .match { display:none; }
+  .col .card .top { flex-direction:column; } .col .card .cd { text-align:left; } .col .card .cd b { display:inline; margin-right:6px; font-size:16px; }
+  .col.drop { background:rgba(10,61,145,.04); border-radius:12px; }
 
-  footer { color:var(--muted); font-size:12px; padding:24px 0 40px; }
-  @media (max-width:700px){ .stats{grid-template-columns:repeat(2,1fr)} }
+  footer { color:var(--faint); font-size:12px; padding:56px 0 64px; border-top:1px solid var(--line); margin-top:64px; }
+  @media (max-width:760px){ .wrap{padding:0 20px} h1{font-size:30px} .stats{grid-template-columns:repeat(2,1fr)} .stat{border-right:0;padding-left:0} }
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
+  <div class="eyebrow">Job Tracker · 每日更新</div>
   <h1>招聘追踪</h1>
-  <div class="sub">自动化 · 控制 · 信息工程 · AI · 机器人 ｜ 每天自动更新 ｜ 最近更新：<span id="upd">—</span></div>
+  <div class="sub">自动化、控制、信息工程、人工智能与机器人方向 · 最近更新 <span id="upd">—</span></div>
   <div class="stats" id="stats"></div>
 </header>
 
-<h2>截止日期时间轴（未来 4 个月，点圆点跳到对应岗位）</h2>
+<h2>截止日期</h2><div class="h2sub">未来四个月。点击圆点跳到对应岗位。</div>
 <div class="tl" id="tl"></div>
 
 <div class="controls" id="controls"></div>
@@ -152,8 +167,8 @@ function renderTimeline() {
   for (let m = 0; m <= 4; m++) {
     const dt = new Date(today.getFullYear(), today.getMonth()+m, 1);
     const d = Math.round((dt - today)/864e5); if (d < 0 || d > span) continue;
-    ticks += `<line x1="${x(d)}" x2="${x(d)}" y1="20" y2="${H-24}" stroke="#e5e7eb"/>
-      <text x="${x(d)}" y="${H-8}" font-size="12" fill="#656d76" text-anchor="middle">${dt.getMonth()+1}月</text>`;
+    ticks += `<line x1="${x(d)}" x2="${x(d)}" y1="20" y2="${H-24}" stroke="#ececf0"/>
+      <text x="${x(d)}" y="${H-8}" font-size="12" fill="#6e6e73" text-anchor="middle">${dt.getMonth()+1}月</text>`;
   }
   const lanes = []; // simple stacking so close dots don't overlap
   const dots = pts.map(p => {
@@ -161,19 +176,19 @@ function renderTimeline() {
     lanes[lane] = x(p.d);
     const y = 70 - lane*20, u = urgency(p.d);
     return `<g class="dot" data-id="${esc(p.j.id)}"><title>${esc(p.j.org)} · ${esc(p.j.deadline)}（还剩 ${p.d} 天）</title>
-      <circle cx="${x(p.d)}" cy="${y}" r="7" fill="${color(p.j.region)}" stroke="${u==="urgent"?"#c2410c":"#fff"}" stroke-width="2"/></g>`;
+      <circle cx="${x(p.d)}" cy="${y}" r="7" fill="${color(p.j.region)}" stroke="#fff" stroke-width="2"/></g>`;
   }).join("");
   const later = data.jobs.filter(j => (daysLeft(j.deadline) ?? -1) > span).length;
   const rolling = data.jobs.filter(j => daysLeft(j.deadline) === null).length;
   document.getElementById("tl").innerHTML = `<svg viewBox="0 0 ${W} ${H}">
-    <rect x="${x(0)}" y="20" width="${x(30)-x(0)}" height="${H-44}" fill="#fff7ed"/>
+    <rect x="${x(0)}" y="20" width="${x(30)-x(0)}" height="${H-44}" fill="#f5f5f7"/>
     ${ticks}
-    <line x1="${L}" x2="${W-R}" y1="${H-24}" y2="${H-24}" stroke="#9ca3af"/>
-    <line x1="${x(0)}" x2="${x(0)}" y1="14" y2="${H-24}" stroke="#c2410c" stroke-width="2"/>
-    <text x="${x(0)+4}" y="14" font-size="12" fill="#c2410c">今天</text>
-    <text x="${x(30)-4}" y="34" font-size="11" fill="#d97706" text-anchor="end">30 天内</text>
+    <line x1="${L}" x2="${W-R}" y1="${H-24}" y2="${H-24}" stroke="#d2d2d7"/>
+    <line x1="${x(0)}" x2="${x(0)}" y1="14" y2="${H-24}" stroke="#111" stroke-width="1"/>
+    <text x="${x(0)+4}" y="14" font-size="12" fill="#111">今天</text>
+    <text x="${x(30)-4}" y="34" font-size="11" fill="#6e6e73" text-anchor="end">30 天内</text>
     ${dots}</svg>
-    <div class="sub" style="font-size:12px;padding:2px 0 8px">另有 ${later} 个 4 个月后截止、${rolling} 个招满为止或未注明 ·
+    <div class="legend">另有 ${later} 个 4 个月后截止、${rolling} 个招满为止或未注明 ·
     ${Object.entries(REGION_COLOR).map(([r,c]) => `<span style="color:${c}">●</span> ${r}`).join("　")}</div>`;
   document.querySelectorAll(".tl .dot").forEach(g => g.onclick = () => jumpTo(g.dataset.id));
 }
@@ -197,8 +212,7 @@ function renderControls() {
       <option value="match" ${state.sort==="match"?"selected":""}>按匹配度</option>
       <option value="added" ${state.sort==="added"?"selected":""}>按收录时间</option>
     </select>
-    <button class="chip ${state.view==="cards"?"on":""}" data-k="view" data-v="cards">卡片</button>
-    <button class="chip ${state.view==="board"?"on":""}" data-k="view" data-v="board">申请看板</button></div>`;
+    <span class="seg"><button class="chip ${state.view==="cards"?"on":""}" data-k="view" data-v="cards">卡片</button><button class="chip ${state.view==="board"?"on":""}" data-k="view" data-v="board">申请看板</button></span></div>`;
   document.querySelectorAll("#controls .chip").forEach(b => b.onclick = () => { state[b.dataset.k] = b.dataset.v; if (b.dataset.k !== "view") state.quick = null; render(); });
   const q = document.getElementById("q");
   q.oninput = () => { state.q = q.value; renderView(); };
@@ -207,18 +221,16 @@ function renderControls() {
 
 function card(j, compact) {
   const d = daysLeft(j.deadline), u = urgency(d);
-  const cd = d === null ? `<b style="font-size:13px">${esc(j.deadline)}</b>`
-           : d < 0 ? `<b>已截止</b>${esc(j.deadline)}` : `<b>${d} 天</b>${esc(j.deadline)}`;
-  const stars = "★".repeat(j.match||0) + `<span>${"★".repeat(5-(j.match||0))}</span>`;
-  return `<div class="card ${u==="past"?"past":""}" id="job-${esc(j.id)}" draggable="${compact}" data-id="${esc(j.id)}" style="border-left-color:${color(j.region)}">
-    <div class="top"><div class="tags">
-      <span class="tag region" style="background:${color(j.region)}">${esc(j.region)}</span>
-      <span class="tag">${esc(j.type)}</span>${j.location?`<span class="tag">${esc(j.location)}</span>`:""}
-      ${j.added===data.updated?`<span class="tag new">新</span>`:""}</div>
-      <div class="cd ${u}">${cd}</div></div>
+  const cd = d === null ? `<b style="font-size:15px">${esc(j.deadline)}</b>`
+           : d < 0 ? `<b style="font-size:15px">已截止</b>${esc(j.deadline)}` : `<b>${d}<small>天</small></b>${esc(j.deadline)}`;
+  const m = j.match||0, mbar = [1,2,3,4,5].map(i => `<i class="${i<=m?"f":""}"></i>`).join("");
+  const meta = [`<span class="rg" style="color:${color(j.region)}">${esc(j.region)}</span>`, esc(j.type), j.location?esc(j.location):null]
+    .filter(Boolean).join('<span class="dotsep">·</span>') + (j.added===data.updated?'<span class="dotsep">·</span><span class="new">新</span>':"");
+  return `<div class="card ${u==="past"?"past":""}" id="job-${esc(j.id)}" draggable="${compact}" data-id="${esc(j.id)}">
+    <div class="top"><div class="meta">${meta}</div><div class="cd ${u}">${cd}</div></div>
     <div class="org">${esc(j.org)}</div>
     <div class="title"><a href="${esc(j.url)}" target="_blank" rel="noopener">${esc(j.title)}</a></div>
-    <div class="stars" title="匹配度 ${j.match||0}/5">${stars}</div>
+    <div class="match"><span class="mbar">${mbar}</span>匹配度 ${m}/5</div>
     ${j.why?`<div class="why">${esc(j.why)}</div>`:""}
     <div class="foot">
       <select data-id="${esc(j.id)}" class="status">${STATUSES.map(s => `<option ${st(j)===s?"selected":""}>${s}</option>`).join("")}</select>
