@@ -356,20 +356,25 @@ function hl(ids, on) {
 function renderMap() {
   if (!window.L) { document.getElementById("map").innerHTML = '<p class="sub" style="padding:20px">地图加载失败。</p>'; return; }
   if (!map) {
-    map = L.map("map", {scrollWheelZoom:false, zoomSnap:.5, minZoom:1.5, maxZoom:7, maxBounds:[[-65,-200],[85,220]]}).setView([35, 60], 2);
+    map = L.map("map", {preferCanvas:true, scrollWheelZoom:false, zoomSnap:.5, minZoom:1.5, maxZoom:7, maxBounds:[[-65,-200],[85,220]]}).setView([35, 60], 2);
     fetch("vendor/world.json").then(r => r.json()).then(g => {
-      L.geoJSON(g, {interactive:false, style:{fillColor:"#ececf0", fillOpacity:1, color:"#a1a1a6", weight:.8}}).addTo(map);
+      L.geoJSON(g, {interactive:false, style:{fillColor:"#ececf0", fillOpacity:1, color:"#7c7c82", weight:1}}).addTo(map);
       return fetch("vendor/china-provinces.json");
     }).then(r => r.json()).then(g => {
-      const prov = L.geoJSON(g, {interactive:false, style:{fill:false, color:"#9e9ea6", weight:.7, dashArray:"4 3"}}).addTo(map);
+      const prov = L.geoJSON(g, {interactive:false, style:{fill:false, color:"#a1a1a8", weight:.8}}).addTo(map);
       const labels = L.layerGroup();
       prov.eachLayer(l => { const n = l.feature.properties.name; if (!n) return;
         labels.addLayer(L.marker(l.getBounds().getCenter(), {interactive:false, keyboard:false,
           icon:L.divIcon({className:"plabel", html:n, iconSize:[60,14], iconAnchor:[30,7]})})); });
       const toggle = () => map.getZoom() >= 4.5 ? labels.addTo(map) : labels.remove();
       map.on("zoomend", toggle); toggle();
+      return fetch("vendor/admin1-lines.json");
+    }).then(r => r.json()).then(g => {
+      const adm = L.geoJSON(g, {interactive:false, style:{color:"#b4b4ba", weight:.6}});
+      const t2 = () => map.getZoom() >= 3.5 ? adm.addTo(map) : adm.remove();
+      map.on("zoomend", t2); t2();
     });
-    layer = L.layerGroup().addTo(map); map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a> · Natural Earth · 省界：ECharts');
+    layer = L.layerGroup().addTo(map); map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a> · Natural Earth · 省界：ECharts / Natural Earth');
   }
   layer.clearLayers(); markerById = {};
   const groups = {};
