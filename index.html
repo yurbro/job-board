@@ -38,7 +38,8 @@
   .stat.urgent .n { color:var(--urgent); }
   .bars { display:flex; height:3px; margin-top:12px; background:var(--line); gap:2px; }
 
-  #map { height:460px; border-radius:18px; overflow:hidden; box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.04); background:#f2f2f4; z-index:0; }
+  #map { height:460px; border-radius:18px; overflow:hidden; box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.04); background:#fff; z-index:0; }
+  .leaflet-container { background:#fff; }
   .leaflet-popup-content-wrapper { border-radius:14px; box-shadow:0 8px 30px rgba(0,0,0,.12); }
   .leaflet-popup-content { margin:14px 16px; font:13px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif; min-width:220px; }
   .pp { padding:8px 0; border-top:1px solid var(--line); } .pp:first-child { border-top:0; padding-top:0; }
@@ -299,10 +300,11 @@ let map, layer;
 function renderMap() {
   if (!window.L) { document.getElementById("map").innerHTML = '<p class="sub" style="padding:20px">地图加载失败。</p>'; return; }
   if (!map) {
-    map = L.map("map", {scrollWheelZoom:false, worldCopyJump:true, zoomSnap:.5}).setView([35, 60], 2);
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-      attribution:'&copy; OpenStreetMap &copy; CARTO', subdomains:"abcd", maxZoom:12 }).addTo(map);
-    layer = L.layerGroup().addTo(map); map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+    map = L.map("map", {scrollWheelZoom:false, zoomSnap:.5, minZoom:1.5, maxZoom:7, maxBounds:[[-65,-200],[85,220]]}).setView([35, 60], 2);
+    fetch("vendor/world.json").then(r => r.json()).then(g => {
+      L.geoJSON(g, {interactive:false, style:{fillColor:"#e3e3e8", fillOpacity:1, color:"#fff", weight:.6}}).addTo(map);
+    });
+    layer = L.layerGroup().addTo(map); map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a> · Natural Earth');
   }
   layer.clearLayers();
   const groups = {};
