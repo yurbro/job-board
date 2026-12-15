@@ -102,6 +102,19 @@
   .col .card .top { flex-direction:column; } .col .card .cd { text-align:left; } .col .card .cd b { display:inline; margin-right:6px; font-size:16px; }
   .col.drop { background:rgba(10,61,145,.04); border-radius:12px; }
 
+  .controls { position:sticky; top:0; z-index:20; background:rgba(251,251,253,.86); -webkit-backdrop-filter:saturate(180%) blur(20px); backdrop-filter:saturate(180%) blur(20px); padding:12px 0; margin-bottom:8px; }
+  .controls.stuck { border-bottom:1px solid var(--line); }
+  kbd { font:11px/1 -apple-system,sans-serif; border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; padding:2px 5px; color:var(--faint); background:#fff; }
+  .card.hl { box-shadow:0 0 0 2px var(--accent),0 16px 40px rgba(0,0,0,.08); }
+  .pin { transition:transform .15s, box-shadow .15s; }
+  .pin.hl { transform:scale(1.45); box-shadow:0 0 0 4px rgba(10,61,145,.25),0 1px 4px rgba(0,0,0,.3); }
+  .tl .dot circle { transition:r .15s; } .tl .dot.hl circle { r:10; }
+  .note { width:100%; min-height:64px; font:inherit; font-size:13px; border:1px solid var(--line); border-radius:10px; padding:8px 10px; resize:vertical; outline:none; background:#fafafa; }
+  .note:focus { border-color:var(--accent); background:#fff; }
+  .note-preview { font-size:12px; color:var(--fg); background:#f5f5f7; border-radius:8px; padding:6px 10px; white-space:pre-wrap; cursor:pointer; }
+  .toolrow { display:flex; gap:16px; align-items:center; flex-wrap:wrap; margin-top:10px; }
+  .toolrow .btn { padding:0; }
+  .leaflet-tooltip { border-radius:8px; border:0; box-shadow:0 4px 16px rgba(0,0,0,.12); font:12px/1.4 -apple-system,"PingFang SC",sans-serif; padding:6px 10px; }
   footer { color:var(--faint); font-size:12px; padding:56px 0 64px; border-top:1px solid var(--line); margin-top:64px; }
   @media (max-width:760px){ .wrap{padding:0 20px} h1{font-size:30px} .stats{grid-template-columns:repeat(2,1fr)} .stat{border-right:0;padding-left:0} }
 </style>
@@ -124,7 +137,10 @@
 <div class="controls" id="controls"></div>
 <div id="view"></div>
 
-<footer>匹配度由每日更新时根据你的背景自动评估，仅供参考。申请状态只保存在当前浏览器里。点岗位名查看原始公告，以官方信息为准。</footer>
+<footer>
+  <div class="toolrow" style="margin:0 0 14px"><span>申请状态和备注只存在当前浏览器里。换电脑或换浏览器前可以先备份：</span>
+    <button class="btn" onclick="exportMarks()">导出我的标记</button>
+    <label class="btn">导入<input type="file" accept=".json" hidden onchange="this.files[0] && importMarks(this.files[0])"></label></div>匹配度由每日更新时根据你的背景自动评估，仅供参考。申请状态只保存在当前浏览器里。点岗位名查看原始公告，以官方信息为准。</footer>
 </div>
 
 <script>
@@ -137,7 +153,16 @@ const daysLeft = s => isDate(s) ? Math.round((new Date(s+"T00:00:00") - today) /
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const color = r => REGION_COLOR[r] || "var(--muted)";
 
-let data, state = { region:"全部", type:"全部", q:"", sort:"deadline", view:"cards", quick:null };
+let data, state = { region:"全部", type:"全部", q:"", sort:"deadline", view:"cards", quick:null, hide:"1" };
+const KEYS = Object.keys(state);
+(function readHash() { const h = new URLSearchParams(location.hash.slice(1)); KEYS.forEach(k => { if (h.has(k)) state[k] = h.get(k); }); })();
+function writeHash() {
+  const h = new URLSearchParams(); const def = { region:"全部", type:"全部", q:"", sort:"deadline", view:"cards", quick:null, hide:"1" };
+  KEYS.forEach(k => { if (state[k] && state[k] !== def[k]) h.set(k, state[k]); });
+  history.replaceState(null, "", h.toString() ? "#"+h : location.pathname);
+}
+const notes = JSON.parse(localStorage.getItem("jobNotes") || "{}");
+const saveNotes = () => localStorage.setItem("jobNotes", JSON.stringify(notes));
 const status = JSON.parse(localStorage.getItem("jobStatus") || "{}");
 const saveStatus = () => localStorage.setItem("jobStatus", JSON.stringify(status));
 const st = j => status[j.id] || "未标记";
@@ -152,7 +177,8 @@ function filtered() {
     (!q || [j.org,j.title,j.why,j.location].join(" ").toLowerCase().includes(q)) &&
     (state.quick !== "new" || j.added === data.updated) &&
     (state.quick !== "urgent" || (daysLeft(j.deadline) ?? -1) >= 0 && daysLeft(j.deadline) <= 30) &&
-    (state.quick !== "applied" || ["已投递","面试"].includes(st(j))));
+    (state.quick !== "applied" || ["已投递","面试"].includes(st(j))) &&
+    (state.view === "board" || state.hide !== "1" || st(j) !== "放弃"));
   const dk = j => { const d = daysLeft(j.deadline); return d === null ? 1e6 : d < 0 ? 2e6 - d : d; };
   jobs.sort(state.sort === "match" ? (a,b) => (b.match||0)-(a.match||0) || dk(a)-dk(b)
           : state.sort === "added" ? (a,b) => b.added.localeCompare(a.added) || dk(a)-dk(b)
@@ -209,7 +235,7 @@ function renderTimeline() {
     ${dots}</svg>
     <div class="legend">另有 ${later} 个 4 个月后截止、${rolling} 个招满为止或未注明 ·
     ${Object.entries(REGION_COLOR).map(([r,c]) => `<span style="color:${c}">●</span> ${r}`).join("　")}</div>`;
-  document.querySelectorAll(".tl .dot").forEach(g => g.onclick = () => jumpTo(g.dataset.id));
+  document.querySelectorAll(".tl .dot").forEach(g => { g.onclick = () => jumpTo(g.dataset.id); g.onmouseenter = () => hl([g.dataset.id], true); g.onmouseleave = () => hl([g.dataset.id], false); });
 }
 
 function jumpTo(id) {
@@ -225,17 +251,18 @@ function renderControls() {
   const chips = (key, list) => list.map(v => `<button class="chip ${state[key]===v?"on":""}" data-k="${key}" data-v="${esc(v)}">${esc(v)}</button>`).join("");
   document.getElementById("controls").innerHTML = `
     <span class="lbl">地区</span>${chips("region", regions)}<span class="sep"></span><span class="lbl">类型</span>${chips("type", types)}
-    <div class="row2"><input type="search" id="q" placeholder="搜索：机构、方向、关键词" value="${esc(state.q)}">
+    <div class="row2"><input type="search" id="q" placeholder="搜索机构、方向、关键词　（按 / 快速搜索）" value="${esc(state.q)}">
     <select id="sort">
       <option value="deadline" ${state.sort==="deadline"?"selected":""}>按截止日期</option>
       <option value="match" ${state.sort==="match"?"selected":""}>按匹配度</option>
       <option value="added" ${state.sort==="added"?"selected":""}>按收录时间</option>
     </select>
+    <button class="chip ${state.hide==="1"?"on":""}" data-k="hide" data-v="${state.hide==="1"?"0":"1"}" title="隐藏标记为放弃的岗位">隐藏已放弃</button>
     <span class="seg"><button class="chip ${state.view==="cards"?"on":""}" data-k="view" data-v="cards">卡片</button><button class="chip ${state.view==="board"?"on":""}" data-k="view" data-v="board">申请看板</button></span></div>`;
   document.querySelectorAll("#controls .chip").forEach(b => b.onclick = () => { state[b.dataset.k] = b.dataset.v; if (b.dataset.k !== "view") state.quick = null; render(); });
   const q = document.getElementById("q");
-  q.oninput = () => { state.q = q.value; renderView(); renderMap(); };
-  document.getElementById("sort").onchange = e => { state.sort = e.target.value; renderView(); };
+  q.oninput = () => { state.q = q.value; renderView(); renderMap(); writeHash(); };
+  document.getElementById("sort").onchange = e => { state.sort = e.target.value; renderView(); writeHash(); };
 }
 
 function card(j, compact) {
@@ -251,9 +278,11 @@ function card(j, compact) {
     <div class="title"><a href="${esc(j.url)}" target="_blank" rel="noopener">${esc(j.title)}</a></div>
     <div class="match"><span class="mbar">${mbar}</span>匹配度 ${m}/5</div>
     ${j.why?`<div class="why">${esc(j.why)}</div>`:""}
+    ${notes[j.id]?`<div class="note-preview" data-note="${esc(j.id)}" title="点击编辑">${esc(notes[j.id])}</div>`:""}
     <div class="foot">
       <select data-id="${esc(j.id)}" class="status">${STATUSES.map(s => `<option ${st(j)===s?"selected":""}>${s}</option>`).join("")}</select>
       ${isDate(j.deadline) && d >= 0 ? `<button class="btn ics" data-id="${esc(j.id)}">加到日历</button>` : ""}
+      <button class="btn" data-note="${esc(j.id)}">${notes[j.id]?"编辑备注":"备注"}</button>
     </div></div>`;
 }
 
@@ -279,8 +308,27 @@ function renderView() {
     if (s.value === "未标记") delete status[s.dataset.id]; else status[s.dataset.id] = s.value;
     saveStatus(); renderStats(); if (state.view === "board") renderView(); });
   document.querySelectorAll(".ics").forEach(b => b.onclick = () => ics(data.jobs.find(j => j.id === b.dataset.id)));
+  document.querySelectorAll("#view .card").forEach(c => { c.onmouseenter = () => hl([c.dataset.id], true); c.onmouseleave = () => hl([c.dataset.id], false); });
+  document.querySelectorAll("[data-note]").forEach(b => b.onclick = () => editNote(b.dataset.note));
 }
 
+function editNote(id) {
+  const card = document.getElementById("job-"+id); if (!card || card.querySelector("textarea")) return;
+  card.querySelector(".note-preview")?.remove();
+  const ta = document.createElement("textarea"); ta.className = "note"; ta.placeholder = "写点备注：联系人、进度、要准备的材料……（自动保存）";
+  ta.value = notes[id] || ""; card.querySelector(".foot").before(ta); ta.focus();
+  ta.oninput = () => { if (ta.value.trim()) notes[id] = ta.value; else delete notes[id]; saveNotes(); };
+  ta.onblur = () => renderView();
+}
+function exportMarks() {
+  const blob = new Blob([JSON.stringify({status, notes, exported:new Date().toISOString()}, null, 1)], {type:"application/json"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "job-board-marks.json"; a.click();
+}
+function importMarks(file) {
+  file.text().then(t => { const d = JSON.parse(t);
+    Object.assign(status, d.status || {}); Object.assign(notes, d.notes || {}); saveStatus(); saveNotes(); render();
+  }).catch(() => alert("文件格式不对"));
+}
 function ics(j) {
   const d = j.deadline.replace(/-/g, ""), next = new Date(j.deadline+"T00:00:00"); next.setDate(next.getDate()+1);
   const d2 = next.toISOString().slice(0,10).replace(/-/g, "");
@@ -296,7 +344,14 @@ function ics(j) {
   a.download = j.id + ".ics"; a.click(); URL.revokeObjectURL(a.href);
 }
 
-let map, layer;
+let map, layer, markerById = {};
+function hl(ids, on) {
+  ids.forEach(id => {
+    document.getElementById("job-"+id)?.classList.toggle("hl", on);
+    document.querySelector(`.tl .dot[data-id="${CSS.escape(id)}"]`)?.classList.toggle("hl", on);
+    markerById[id]?.getElement()?.querySelector(".pin")?.classList.toggle("hl", on);
+  });
+}
 function renderMap() {
   if (!window.L) { document.getElementById("map").innerHTML = '<p class="sub" style="padding:20px">地图加载失败。</p>'; return; }
   if (!map) {
@@ -306,7 +361,7 @@ function renderMap() {
     });
     layer = L.layerGroup().addTo(map); map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a> · Natural Earth');
   }
-  layer.clearLayers();
+  layer.clearLayers(); markerById = {};
   const groups = {};
   filtered().filter(j => typeof j.lat === "number").forEach(j => {
     const k = j.lat.toFixed(2)+","+j.lng.toFixed(2); (groups[k] = groups[k] || []).push(j); });
@@ -320,14 +375,24 @@ function renderMap() {
         <div class="o">${esc(j.org)}</div><div>${esc(j.title)}</div>
         <div class="m">${d===null?esc(j.deadline):d<0?"已截止":`还剩 ${d} 天 · ${esc(j.deadline)}`} · 匹配度 ${j.match||0}/5</div>
         <a data-jump="${esc(j.id)}">查看卡片 ›</a></div>`; }).join("");
-    L.marker([j0.lat, j0.lng], {icon}).bindPopup(html, {maxWidth:320}).addTo(layer);
+    const mk = L.marker([j0.lat, j0.lng], {icon, riseOnHover:true}).bindPopup(html, {maxWidth:320})
+      .bindTooltip(list.map(j => esc(j.org)).join("<br>"), {direction:"top", offset:[0,-size/2]}).addTo(layer);
+    list.forEach(j => markerById[j.id] = mk);
+    mk.on("mouseover", () => hl(list.map(j => j.id), true)); mk.on("mouseout", () => hl(list.map(j => j.id), false));
     pts.push([j0.lat, j0.lng]);
   });
   if (pts.length > 1) map.fitBounds(pts, {padding:[50,50], maxZoom:5});
   else if (pts.length === 1) map.setView(pts[0], 5);
 }
 document.addEventListener("click", e => { const a = e.target.closest("[data-jump]"); if (a) { map && map.closePopup(); jumpTo(a.dataset.jump); } });
-function render() { renderStats(); renderMap(); renderTimeline(); renderControls(); renderView(); }
+function render() { renderStats(); renderMap(); renderTimeline(); renderControls(); renderView(); writeHash(); }
+document.addEventListener("keydown", e => {
+  const q = document.getElementById("q");
+  if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") { e.preventDefault(); q.focus(); q.select(); }
+  if (e.key === "Escape" && document.activeElement === q) { q.value = ""; state.q = ""; renderView(); renderMap(); writeHash(); q.blur(); }
+});
+new IntersectionObserver(([e]) => document.getElementById("controls").classList.toggle("stuck", e.intersectionRatio < 1),
+  {threshold:[1], rootMargin:"-1px 0px 0px 0px"}).observe(document.getElementById("controls"));
 
 fetch("jobs.json", {cache:"no-store"}).then(r => r.json()).then(d => {
   data = d; document.getElementById("upd").textContent = d.updated; render();
