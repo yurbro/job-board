@@ -12,7 +12,9 @@
    "url": "https://marie-sklodowska-curie-actions.ec.europa.eu/funding/msca-postdoctoral-fellowships-2027",
    "added": "2026-12-15",
    "match": 5,
-   "why": "MSCA 是你的重点目标；现在就该联系欧洲合作导师、准备申请书"
+   "why": "MSCA 是你的重点目标；现在就该联系欧洲合作导师、准备申请书",
+   "lat": 50.85,
+   "lng": 4.35
   },
   {
    "id": "msca-cefs-2027",
@@ -25,7 +27,9 @@
    "url": "https://www.ffg.at/en/europa/heu/msca/calls/CEfS_2027",
    "added": "2026-12-15",
    "match": 3,
-   "why": "这是机构的申请截止日期，不是个人的；之后会冒出一批博后岗位，值得留意"
+   "why": "这是机构的申请截止日期，不是个人的；之后会冒出一批博后岗位，值得留意",
+   "lat": 50.85,
+   "lng": 4.35
   },
   {
    "id": "cranfield-pnt",
@@ -38,7 +42,9 @@
    "url": "https://www.timeshighereducation.com/unijobs/listing/417921/research-fellow-in-positioning-navigation-and-timing",
    "added": "2026-12-15",
    "match": 3,
-   "why": "英国 RF 岗位，方向偏导航授时；如果你有估计/滤波背景就比较对口"
+   "why": "英国 RF 岗位，方向偏导航授时；如果你有估计/滤波背景就比较对口",
+   "lat": 52.07,
+   "lng": -0.63
   },
   {
    "id": "hksre0024",
@@ -51,7 +57,9 @@
    "url": "https://hkustcareers.hkust.edu.hk/hong-kong-space-robotics-and-energy-centre-limited/hksre0024",
    "added": "2026-12-15",
    "match": 4,
-   "why": "明确要求控制、AI、自主系统背景；滚动招聘，越早投越好"
+   "why": "明确要求控制、AI、自主系统背景；滚动招聘，越早投越好",
+   "lat": 22.42,
+   "lng": 114.21
   },
   {
    "id": "hkpc-robotics-ai",
@@ -64,7 +72,9 @@
    "url": "https://www.techjobasia.com/jobs/D-KHB2FeRn6UBo5IOB54FA---Postdoctoral-Researcher%2C-Robotics-and-AI",
    "added": "2026-12-15",
    "match": 3,
-   "why": "接受自动化背景；偏应用和工程落地，不在高校体系"
+   "why": "接受自动化背景；偏应用和工程落地，不在高校体系",
+   "lat": 22.336,
+   "lng": 114.176
   },
   {
    "id": "shu-unmanned",
@@ -77,7 +87,9 @@
    "url": "https://jobs.shu.edu.cn/Ads/Ads?a=2af85f03-1407-4299-8deb-f1d20e9cf632",
    "added": "2026-12-15",
    "match": 4,
-   "why": "控制科学与工程方向的教职，多机器人协同控制对口；年底截止"
+   "why": "控制科学与工程方向的教职，多机器人协同控制对口；年底截止",
+   "lat": 31.32,
+   "lng": 121.39
   },
   {
    "id": "njtech-embodied",
@@ -90,7 +102,9 @@
    "url": "https://www.gaoxiaojob.com/announcement/detail/437613.html",
    "added": "2026-12-15",
    "match": 3,
-   "why": "接受自动化背景，待遇面议；方向偏具身智能和机器人"
+   "why": "接受自动化背景，待遇面议；方向偏具身智能和机器人",
+   "lat": 32.12,
+   "lng": 118.64
   },
   {
    "id": "humboldt-rf-postdoc",
@@ -103,7 +117,9 @@
    "url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship",
    "added": "2026-12-15",
    "match": 5,
-   "why": "博士 4 年内可申请，个人申请、需要德国合作导师；开放后几周就可能满额，日期是开放日，最好开放当天就提交"
+   "why": "博士 4 年内可申请，个人申请、需要德国合作导师；开放后几周就可能满额，日期是开放日，最好开放当天就提交",
+   "lat": 50.73,
+   "lng": 7.1
   },
   {
    "id": "jsps-standard-fy2027-r2",
@@ -116,7 +132,9 @@
    "url": "https://www.jsps.go.jp/file/storage/j-fellow/j-fellow_14/application_requirements/2027/2027_applicationguideline_e.pdf",
    "added": "2026-12-15",
    "match": 4,
-   "why": "2021-04-02 之后获得博士即可，中国籍可申请；由日本合作导师代为提交，学校内部截止日更早，建议 2 月前联系好导师"
+   "why": "2021-04-02 之后获得博士即可，中国籍可申请；由日本合作导师代为提交，学校内部截止日更早，建议 2 月前联系好导师",
+   "lat": 35.69,
+   "lng": 139.74
   },
   {
    "id": "newton-if-2027",
@@ -129,7 +147,9 @@
    "url": "https://royalsociety.org/grants/newton-international/",
    "added": "2026-12-15",
    "match": 1,
-   "why": "要求申请时人在英国以外，你目前在英国，所以暂时不符合；离开英国后可以考虑"
+   "why": "要求申请时人在英国以外，你目前在英国，所以暂时不符合；离开英国后可以考虑",
+   "lat": 51.5,
+   "lng": -0.13
   }
  ]
 }

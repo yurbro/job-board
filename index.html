@@ -9,6 +9,8 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#0a3d91">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<script src="vendor/leaflet/leaflet.js"></script>
 <style>
   :root {
     --fg:#111; --muted:#6e6e73; --faint:#a1a1a6; --line:#e5e5ea; --bg:#fbfbfd; --card:#fff;
@@ -36,6 +38,14 @@
   .stat.urgent .n { color:var(--urgent); }
   .bars { display:flex; height:3px; margin-top:12px; background:var(--line); gap:2px; }
 
+  #map { height:460px; border-radius:18px; overflow:hidden; box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.04); background:#f2f2f4; z-index:0; }
+  .leaflet-popup-content-wrapper { border-radius:14px; box-shadow:0 8px 30px rgba(0,0,0,.12); }
+  .leaflet-popup-content { margin:14px 16px; font:13px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif; min-width:220px; }
+  .pp { padding:8px 0; border-top:1px solid var(--line); } .pp:first-child { border-top:0; padding-top:0; }
+  .pp .o { font-family:var(--serif); font-weight:600; font-size:14px; color:var(--fg); }
+  .pp .m { font-size:12px; color:var(--muted); }
+  .pp a { color:var(--accent); cursor:pointer; text-decoration:none; font-size:12px; }
+  .pin { border-radius:50%; border:2px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,.3); color:#fff; font:600 11px/1 -apple-system,sans-serif; display:flex; align-items:center; justify-content:center; }
   .tl { background:var(--card); border-radius:18px; padding:20px 24px 8px; overflow-x:auto; box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.04); }
   .tl svg { display:block; min-width:640px; width:100%; }
   .tl .dot { cursor:pointer; }
@@ -103,6 +113,9 @@
   <div class="sub">自动化、控制、信息工程、人工智能与机器人方向 · 最近更新 <span id="upd">—</span></div>
   <div class="stats" id="stats"></div>
 </header>
+
+<h2>全球分布</h2><div class="h2sub">点标记查看该地岗位。圆点大小代表岗位数量，颜色代表地区，跟随下方筛选同步变化。</div>
+<div id="map"></div>
 
 <h2>截止日期</h2><div class="h2sub">未来四个月。点击圆点跳到对应岗位。</div>
 <div class="tl" id="tl"></div>
@@ -220,7 +233,7 @@ function renderControls() {
     <span class="seg"><button class="chip ${state.view==="cards"?"on":""}" data-k="view" data-v="cards">卡片</button><button class="chip ${state.view==="board"?"on":""}" data-k="view" data-v="board">申请看板</button></span></div>`;
   document.querySelectorAll("#controls .chip").forEach(b => b.onclick = () => { state[b.dataset.k] = b.dataset.v; if (b.dataset.k !== "view") state.quick = null; render(); });
   const q = document.getElementById("q");
-  q.oninput = () => { state.q = q.value; renderView(); };
+  q.oninput = () => { state.q = q.value; renderView(); renderMap(); };
   document.getElementById("sort").onchange = e => { state.sort = e.target.value; renderView(); };
 }
 
@@ -282,7 +295,37 @@ function ics(j) {
   a.download = j.id + ".ics"; a.click(); URL.revokeObjectURL(a.href);
 }
 
-function render() { renderStats(); renderTimeline(); renderControls(); renderView(); }
+let map, layer;
+function renderMap() {
+  if (!window.L) { document.getElementById("map").innerHTML = '<p class="sub" style="padding:20px">地图加载失败。</p>'; return; }
+  if (!map) {
+    map = L.map("map", {scrollWheelZoom:false, worldCopyJump:true, zoomSnap:.5}).setView([35, 60], 2);
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+      attribution:'&copy; OpenStreetMap &copy; CARTO', subdomains:"abcd", maxZoom:12 }).addTo(map);
+    layer = L.layerGroup().addTo(map); map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+  }
+  layer.clearLayers();
+  const groups = {};
+  filtered().filter(j => typeof j.lat === "number").forEach(j => {
+    const k = j.lat.toFixed(2)+","+j.lng.toFixed(2); (groups[k] = groups[k] || []).push(j); });
+  const pts = [];
+  Object.values(groups).forEach(list => {
+    const n = list.length, size = 18 + Math.min(n-1, 5)*5, j0 = list[0];
+    const icon = L.divIcon({className:"", iconSize:[size,size],
+      html:`<div class="pin" style="width:${size}px;height:${size}px;background:${color(j0.region)}">${n>1?n:""}</div>`});
+    const html = list.map(j => { const d = daysLeft(j.deadline);
+      return `<div class="pp"><div class="m">${esc(j.region)} · ${esc(j.type)} · ${esc(j.location||"")}</div>
+        <div class="o">${esc(j.org)}</div><div>${esc(j.title)}</div>
+        <div class="m">${d===null?esc(j.deadline):d<0?"已截止":`还剩 ${d} 天 · ${esc(j.deadline)}`} · 匹配度 ${j.match||0}/5</div>
+        <a data-jump="${esc(j.id)}">查看卡片 ›</a></div>`; }).join("");
+    L.marker([j0.lat, j0.lng], {icon}).bindPopup(html, {maxWidth:320}).addTo(layer);
+    pts.push([j0.lat, j0.lng]);
+  });
+  if (pts.length > 1) map.fitBounds(pts, {padding:[50,50], maxZoom:5});
+  else if (pts.length === 1) map.setView(pts[0], 5);
+}
+document.addEventListener("click", e => { const a = e.target.closest("[data-jump]"); if (a) { map && map.closePopup(); jumpTo(a.dataset.jump); } });
+function render() { renderStats(); renderMap(); renderTimeline(); renderControls(); renderView(); }
 
 fetch("jobs.json", {cache:"no-store"}).then(r => r.json()).then(d => {
   data = d; document.getElementById("upd").textContent = d.updated; render();
