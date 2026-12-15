@@ -3,7 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>招聘追踪 · 自动化 / 控制 / AI</title>
+<title>招聘追踪 · Job Tracker</title>
+<meta name="description" content="自动化、控制、信息工程与 AI 方向教职、博士后和 MSCA 岗位，每日更新">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0a3d91">
 <style>
   :root {
     --fg:#111; --muted:#6e6e73; --faint:#a1a1a6; --line:#e5e5ea; --bg:#fbfbfd; --card:#fff;
@@ -281,6 +286,8 @@ function render() { renderStats(); renderTimeline(); renderControls(); renderVie
 
 fetch("jobs.json", {cache:"no-store"}).then(r => r.json()).then(d => {
   data = d; document.getElementById("upd").textContent = d.updated; render();
+  const soon = d.jobs.filter(j => { const x = daysLeft(j.deadline); return x !== null && x >= 0 && x <= 14; }).length;
+  if (soon) document.title = `(${soon}) 招聘追踪 · Job Tracker`;
 });
 </script>
 </body>
