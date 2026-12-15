@@ -106,6 +106,7 @@
   .controls.stuck { border-bottom:1px solid var(--line); }
   kbd { font:11px/1 -apple-system,sans-serif; border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; padding:2px 5px; color:var(--faint); background:#fff; }
   .card.hl { box-shadow:0 0 0 2px var(--accent),0 16px 40px rgba(0,0,0,.08); }
+  .plabel { font:11px/14px -apple-system,"PingFang SC",sans-serif; color:#8e8e93; text-align:center; pointer-events:none; }
   .pin { transition:transform .15s, box-shadow .15s; }
   .pin.hl { transform:scale(1.45); box-shadow:0 0 0 4px rgba(10,61,145,.25),0 1px 4px rgba(0,0,0,.3); }
   .tl .dot circle { transition:r .15s; } .tl .dot.hl circle { r:10; }
@@ -357,9 +358,18 @@ function renderMap() {
   if (!map) {
     map = L.map("map", {scrollWheelZoom:false, zoomSnap:.5, minZoom:1.5, maxZoom:7, maxBounds:[[-65,-200],[85,220]]}).setView([35, 60], 2);
     fetch("vendor/world.json").then(r => r.json()).then(g => {
-      L.geoJSON(g, {interactive:false, style:{fillColor:"#e3e3e8", fillOpacity:1, color:"#fff", weight:.6}}).addTo(map);
+      L.geoJSON(g, {interactive:false, style:{fillColor:"#ececf0", fillOpacity:1, color:"#a1a1a6", weight:.8}}).addTo(map);
+      return fetch("vendor/china-provinces.json");
+    }).then(r => r.json()).then(g => {
+      const prov = L.geoJSON(g, {interactive:false, style:{fill:false, color:"#9e9ea6", weight:.7, dashArray:"4 3"}}).addTo(map);
+      const labels = L.layerGroup();
+      prov.eachLayer(l => { const n = l.feature.properties.name; if (!n) return;
+        labels.addLayer(L.marker(l.getBounds().getCenter(), {interactive:false, keyboard:false,
+          icon:L.divIcon({className:"plabel", html:n, iconSize:[60,14], iconAnchor:[30,7]})})); });
+      const toggle = () => map.getZoom() >= 4.5 ? labels.addTo(map) : labels.remove();
+      map.on("zoomend", toggle); toggle();
     });
-    layer = L.layerGroup().addTo(map); map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a> · Natural Earth');
+    layer = L.layerGroup().addTo(map); map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a> · Natural Earth · 省界：ECharts');
   }
   layer.clearLayers(); markerById = {};
   const groups = {};
