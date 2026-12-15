@@ -39,3 +39,10 @@
 - 中国博士后网: https://www.chinapostdoctor.org.cn
 - 科学网人才招聘: https://talent.sciencenet.cn
 - 各校人事处 / 自动化、信息学院官网（重点关注四川、重庆及双一流高校）
+
+## 个人申请类 Fellowship（截止日期固定，每年核对）
+- Humboldt Research Fellowship（德国，每年 3/15、7/15、11/15 开放，满额即关）: https://www.humboldt-foundation.de
+- JSPS Postdoctoral Fellowship Standard / Short-term（日本）: https://www.jsps.go.jp/english/e-fellow/
+- Royal Society Newton International Fellowship（英国，需在英国以外）: https://royalsociety.org/grants/newton-international/
+- MSCA Postdoctoral Fellowships（欧洲）
+- 香港 RGC Postdoctoral Fellowship Scheme、ETH / EPFL 博后 Fellowship、新加坡相关 Fellowship（待核实）
