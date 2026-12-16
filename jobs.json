@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15",
+ "updated": "2026-12-16",
  "jobs": [
   {
    "id": "msca-pf-2027",
@@ -270,6 +270,36 @@
    "lat": 30.54,
    "lng": 114.36,
    "added": "2026-12-15"
+  },
+  {
+   "id": "imec-rl-process-control",
+   "region": "欧洲",
+   "type": "博后/RF",
+   "location": "比利时 安特卫普",
+   "org": "imec / University of Antwerp（IDLab）",
+   "title": "Postdoctoral Researcher：强化学习用于过程控制与优化（1 年，考核后可转长期）",
+   "deadline": "招满为止",
+   "url": "https://www.imec-int.com/en/work-at-imec/job-opportunities/postdoctoral-researcher-reinforcement-learning-process-control-and",
+   "match": 5,
+   "why": "数据驱动过程控制、混合建模，加分项明确写了制药/化工过程控制，几乎为你量身定做；发布已超过两周，建议尽快投",
+   "lat": 51.22,
+   "lng": 4.4,
+   "added": "2026-12-16"
+  },
+  {
+   "id": "kyoto-process-informatics",
+   "region": "日本",
+   "type": "教职",
+   "location": "京都",
+   "org": "京都大学 工学研究科 化学工学专攻",
+   "title": "特定准教授 / 特定助教：计算材料科学与过程信息学（Process Informatics），任期至 2028-03，可续至 2031",
+   "deadline": "2027-01-29",
+   "url": "https://www.kyoto-u.ac.jp/sites/default/files/acceptance_teacher/2026-12/20261203.001-bf6fb8d38d0e8a34cb1724b79a0003f4.pdf",
+   "match": 4,
+   "why": "过程信息学正是你做的数据驱动过程建模；公告未写日语要求，材料用 PDF 邮件提交",
+   "lat": 35.03,
+   "lng": 135.78,
+   "added": "2026-12-16"
   }
  ]
 }
