@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-16",
+ "updated": "2026-12-17",
  "jobs": [
   {
    "id": "msca-pf-2027",
@@ -300,6 +300,21 @@
    "lat": 35.03,
    "lng": 135.78,
    "added": "2026-12-16"
+  },
+  {
+   "id": "hit-suzhou-postdoc-2026",
+   "region": "国内高校",
+   "type": "博后/RF",
+   "location": "苏州",
+   "org": "哈工大苏州高等研究院",
+   "title": "博士后（28 个岗位，含特种机器人智能控制、运动控制、工业具身智能等），助理研究员 25 万+/年",
+   "deadline": "未注明",
+   "url": "https://www.gaoxiaojob.com/announcement/detail/438006.html",
+   "added": "2026-12-17",
+   "match": 3,
+   "why": "控制方向博后、待遇好，可作为进高校前的过渡；方向偏机器人，要求博士 3 年内、35 岁以下",
+   "lat": 31.27,
+   "lng": 120.74
   }
  ]
 }
