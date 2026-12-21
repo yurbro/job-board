@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-20",
+ "updated": "2026-12-21",
  "jobs": [
   {
    "id": "msca-pf-2027",
@@ -345,6 +345,21 @@
    "why": "工业智能、故障诊断方向和你的过程监测背景对口，挂靠电子科大，有转正路径",
    "lat": 22.53,
    "lng": 113.94
+  },
+  {
+   "id": "umbc-ai-engineering-ap",
+   "region": "美国",
+   "type": "教职",
+   "location": "巴尔的摩, MD",
+   "org": "University of Maryland, Baltimore County (UMBC) 工程与信息技术学院",
+   "title": "Tenure-track Assistant Professor：AI for Engineering（机械、化工、生化、环境工程系统）",
+   "deadline": "2027-01-04",
+   "url": "https://jbhe.com/jbhejobs/umbc-faculty-ai-engineering/",
+   "added": "2026-12-21",
+   "match": 4,
+   "why": "AI 用于化工/生化工程系统，和你的制药过程 ML 方向吻合；1月4日开始审材料，之后招满为止",
+   "lat": 39.26,
+   "lng": -76.71
   }
  ]
 }
