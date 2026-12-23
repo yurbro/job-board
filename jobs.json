@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22",
+ "updated": "2026-12-23",
  "jobs": [
   {
    "id": "msca-pf-2027",
@@ -360,6 +360,21 @@
    "why": "AI 用于化工/生化工程系统，和你的制药过程 ML 方向吻合；1月4日开始审材料，之后招满为止",
    "lat": 39.26,
    "lng": -76.71
+  },
+  {
+   "id": "ntu-pse-rf-yin",
+   "region": "新加坡",
+   "type": "博后/RF",
+   "location": "新加坡",
+   "org": "南洋理工大学 化学与生物医学工程学院（过程控制组，Xunyuan Yin）",
+   "title": "Research Fellow：过程系统工程（状态估计、先进过程控制、故障诊断、剩余寿命预测、ML for control）",
+   "deadline": "未注明",
+   "url": "https://aijobs.ai/job/research-fellow-process-controlcontrol-science-engineeringapplied-mathematicsmachine-learning",
+   "added": "2026-12-23",
+   "match": 5,
+   "why": "过程控制 + ML + 故障诊断，和你的研究几乎完全重合；招聘页显示即将截止，状态无法确认，建议直接写信给 Yin 老师询问",
+   "lat": 1.35,
+   "lng": 103.68
   }
  ]
 }
