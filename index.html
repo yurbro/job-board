@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>招聘追踪 · Job Tracker</title>
-<meta name="description" content="自动化、控制、信息工程与 AI 方向教职、博士后和 MSCA 岗位，每日更新">
+<meta name="description" content="自动化、控制、信息工程与 AI 方向教职、博士后、企业研发和研究院岗位，每日更新">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -118,6 +118,42 @@
   .leaflet-tooltip { border-radius:8px; border:0; box-shadow:0 4px 16px rgba(0,0,0,.12); font:12px/1.4 -apple-system,"PingFang SC",sans-serif; padding:6px 10px; }
   footer { color:var(--faint); font-size:12px; padding:56px 0 64px; border-top:1px solid var(--line); margin-top:64px; }
   @media (max-width:760px){ .wrap{padding:0 20px} h1{font-size:30px} .stats{grid-template-columns:repeat(2,1fr)} .stat{border-right:0;padding-left:0} }
+  .tracks { display:flex; gap:6px; flex-wrap:wrap; margin:26px 0 0; }
+  .tracks button { display:flex; align-items:center; justify-content:center; gap:9px; padding:10px 18px; font:inherit; font-size:14px; font-weight:600; color:#45454b; background:#fff; border:1px solid var(--line); border-radius:12px; cursor:pointer; }
+  .tracks button:hover { border-color:var(--accent) }
+  .tracks button[aria-pressed=true] { background:var(--accent); color:white; border-color:var(--accent); }
+  .tracks small { font-size:12px; font-weight:500; font-variant-numeric:tabular-nums; opacity:.82 }
+  .tracks + .stats { margin-top:18px; border-color:var(--line) }
+  .check { font-size:12px; color:var(--muted); margin-top:8px }
+  .check:empty { display:none }
+  .facts { display:flex; gap:6px; flex-wrap:wrap; margin:4px 0 }
+  .facts:empty { display:none }
+  .facts span { background:#ecf3fb; color:var(--accent); padding:3px 8px; font-size:12px; border-radius:6px }
+  .facts span.pay { background:#e6f5ee; color:#176246 }
+  .risk { color:#835313; font-size:13px; line-height:1.6 }
+  .col .risk,.col .check { display:none }
+  #results { color:var(--muted); font-size:13px; margin:4px 0 15px }
+  #results button { margin-left:8px }
+  .row2,.foot { flex-wrap:wrap }
+  .card { overflow-wrap:anywhere; min-width:0 }
+  .cards { grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr)) }
+  .industry .controls { margin-top:8px }
+  .industry .card { border-top:3px solid #246359 }
+  .industry .col .card { border-top:none }
+  .stat.selected .l { color:var(--accent); font-weight:600 }
+  @media(max-width:760px){
+    header { padding-top:30px }
+    .tracks { display:grid; grid-template-columns:1fr 1fr }
+    .tracks button { font-size:13px; padding:9px 3px }
+    .controls { position:static; margin-top:24px }
+    .chip { padding:5px 9px }
+    .row2 { gap:6px }
+    .row2 input[type=search] { flex-basis:100% }
+    .stat .n { font-size:34px }
+    #map { height:300px }
+    .card { padding:18px }
+    h2 { margin-top:32px }
+  }
 </style>
 </head>
 <body>
@@ -125,18 +161,25 @@
 <header>
   <div class="eyebrow">Job Tracker · 每日更新</div>
   <h1>招聘追踪</h1>
-  <div class="sub">自动化、控制、信息工程、人工智能与机器人方向 · 最近更新 <span id="upd">—</span></div>
+  <div class="sub">自动化与控制、工业 AI、过程优化、能源与制药 · 最近更新 <span id="upd">—</span></div>
+  <div class="check" id="sources" role="status"></div>
+  <nav class="tracks" id="tracks" aria-label="招聘板块"></nav>
   <div class="stats" id="stats"></div>
 </header>
 
-<h2>全球分布</h2><div class="h2sub">点标记查看该地岗位。圆点大小代表岗位数量，颜色代表地区，跟随下方筛选同步变化。</div>
+<section id="overview">
+<h2>全球分布</h2><div class="h2sub">点击标记查看岗位，颜色代表地区。多地岗位分别标注，列表仅计一次。</div>
 <div id="map"></div>
 
 <h2>截止日期</h2><div class="h2sub">未来四个月。点击圆点跳到对应岗位。</div>
 <div class="tl" id="tl"></div>
 
+</section>
+<main id="list">
 <div class="controls" id="controls"></div>
+<div id="results" aria-live="polite"></div>
 <div id="view"></div>
+</main>
 
 <footer>
   <div class="toolrow" style="margin:0 0 14px"><span>申请状态和备注只存在当前浏览器里。换电脑或换浏览器前可以先备份：</span>
@@ -145,7 +188,7 @@
 </div>
 
 <script>
-const REGION_COLOR = {"MSCA":"var(--r-msca)","欧洲":"var(--r-eu)","英国":"var(--r-uk)","香港":"var(--r-hk)","新加坡":"var(--r-sg)","国内高校":"var(--r-cn)","美国":"var(--r-us)","日本":"var(--r-jp)"};
+const REGION_COLOR = {"川渝":"#246359","国内其他":"#9c5b2f","MSCA":"var(--r-msca)","欧洲":"var(--r-eu)","英国":"var(--r-uk)","香港":"var(--r-hk)","新加坡":"var(--r-sg)","国内高校":"var(--r-cn)","美国":"var(--r-us)","日本":"var(--r-jp)"};
 const STATUSES = ["未标记","感兴趣","准备中","已投递","面试","放弃"];
 const BOARD_COLS = ["感兴趣","准备中","已投递","面试","放弃"];
 const today = new Date(); today.setHours(0,0,0,0);
@@ -154,12 +197,12 @@ const daysLeft = s => isDate(s) ? Math.round((new Date(s+"T00:00:00") - today) /
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const color = r => REGION_COLOR[r] || "var(--muted)";
 
-let data, state = { region:"全部", type:"全部", q:"", sort:"deadline", view:"cards", quick:null, hide:"1" };
+let data, state = { track:"all", region:"全部", type:"全部", q:"", sort:"deadline", view:"cards", quick:null, hide:"1" };
 const KEYS = Object.keys(state);
 (function readHash() { const h = new URLSearchParams(location.hash.slice(1)); KEYS.forEach(k => { if (h.has(k)) state[k] = h.get(k); }); })();
 function writeHash() {
-  const h = new URLSearchParams(); const def = { region:"全部", type:"全部", q:"", sort:"deadline", view:"cards", quick:null, hide:"1" };
-  KEYS.forEach(k => { if (state[k] && state[k] !== def[k]) h.set(k, state[k]); });
+  const h = new URLSearchParams(); const def = { track:"all", region:"全部", type:"全部", q:"", sort:"deadline", view:"cards", quick:null, hide:"1" };
+  KEYS.forEach(k => { if (state[k] && (state[k] !== def[k] || (k==="sort" && state.track==="industry"))) h.set(k, state[k]); });
   history.replaceState(null, "", h.toString() ? "#"+h : location.pathname);
 }
 const notes = JSON.parse(localStorage.getItem("jobNotes") || "{}");
@@ -170,13 +213,37 @@ const st = j => status[j.id] || "未标记";
 
 function urgency(d) { return d === null ? "" : d < 0 ? "past" : d <= 14 ? "urgent" : d <= 30 ? "soon" : ""; }
 
+const tracks = {all:"全部机会", research:"博后与科研", faculty:"高校教职", industry:"企业与研究院"};
+const trackFor = j => ["企业","研究院"].includes(j.type) ? "industry" : j.type === "教职" ? "faculty" : "research";
+const scoped = () => data.jobs.filter(j => state.track === "all" || trackFor(j) === state.track);
+if (state.track === "industry" && !new URLSearchParams(location.hash.slice(1)).has("sort")) state.sort="match";
+const freshJob = j => daysLeft(j.added) === 0;
+const live = j => !j.closed && (daysLeft(j.deadline) ?? 0) >= 0;
+function resetFilters() {
+  Object.assign(state, {region:"全部",type:"全部",q:"",quick:null,view:"cards",hide:"1"});
+}
+function renderTracks() {
+  const nav = document.getElementById("tracks");
+  nav.innerHTML = Object.entries(tracks).map(([k,label]) =>
+    `<button data-track="${k}" aria-pressed="${state.track===k}">${label}<small>${data.jobs.filter(j=>live(j)&&(k==="all"||trackFor(j)===k)).length}</small></button>`).join("");
+  nav.querySelectorAll("button").forEach(b => b.onclick = () => {
+    resetFilters(); state.track = b.dataset.track;
+    state.sort = state.track==="industry" ? "match" : "deadline"; render();
+  });
+  const list = document.getElementById("list"), overview = document.getElementById("overview");
+  const industry = state.track === "industry";
+  document.body.classList.toggle("industry", industry);
+  if (industry && list.previousElementSibling===overview) overview.before(list);
+  if (!industry && overview.previousElementSibling===list) list.before(overview);
+}
 function filtered() {
   const q = state.q.trim().toLowerCase();
-  let jobs = data.jobs.filter(j =>
+  let jobs = scoped().filter(j =>
+    (live(j) || state.view==="board" || state.quick==="applied" || st(j)!=="未标记") &&
     (state.region === "全部" || j.region === state.region) &&
     (state.type === "全部" || j.type === state.type) &&
-    (!q || [j.org,j.title,j.why,j.location].join(" ").toLowerCase().includes(q)) &&
-    (state.quick !== "new" || j.added === data.updated) &&
+    (!q || [j.org,j.title,j.why,j.location,j.field,j.risk,j.pay,j.type,j.region].join(" ").toLowerCase().includes(q)) &&
+    (state.quick !== "new" || freshJob(j)) &&
     (state.quick !== "urgent" || (daysLeft(j.deadline) ?? -1) >= 0 && daysLeft(j.deadline) <= 30) &&
     (state.quick !== "applied" || ["已投递","面试"].includes(st(j))) &&
     (state.view === "board" || state.hide !== "1" || st(j) !== "放弃"));
@@ -188,27 +255,40 @@ function filtered() {
 }
 
 function renderStats() {
-  const open = data.jobs.filter(j => (daysLeft(j.deadline) ?? 0) >= 0);
+  const open = scoped().filter(live);
   const urgent = open.filter(j => daysLeft(j.deadline) !== null && daysLeft(j.deadline) <= 30).length;
-  const fresh = data.jobs.filter(j => j.added === data.updated).length;
-  const applied = data.jobs.filter(j => ["已投递","面试"].includes(st(j))).length;
+  const fresh = open.filter(j => freshJob(j)).length;
+  const applied = scoped().filter(j => ["已投递","面试"].includes(st(j))).length;
   const byRegion = {}; open.forEach(j => byRegion[j.region] = (byRegion[j.region]||0)+1);
   const bar = Object.entries(byRegion).map(([r,n]) =>
     `<div title="${esc(r)} ${n}" style="flex:${n};background:${color(r)}"></div>`).join("");
   document.getElementById("stats").innerHTML = `
-    <div class="stat" data-q=""><div class="n">${open.length}</div><div class="l">在招岗位</div><div class="bars">${bar}</div></div>
-    <div class="stat new" data-q="new"><div class="n">${fresh}</div><div class="l">今日新增</div></div>
+    <div class="stat" data-q=""><div class="n">${open.length}</div><div class="l">未截止 / 未注明</div><div class="bars">${bar}</div></div>
+    <div class="stat new" data-q="new"><div class="n">${fresh}</div><div class="l">今日收录</div></div>
     <div class="stat urgent" data-q="urgent"><div class="n">${urgent}</div><div class="l">30 天内截止</div></div>
     <div class="stat" data-q="applied"><div class="n">${applied}</div><div class="l">已投递 / 面试中</div></div>`;
-  document.querySelectorAll(".stat").forEach(s => s.onclick = () => {
-    state.quick = s.dataset.q || null; if (!state.quick) { state.region = state.type = "全部"; } render(); });
+  document.querySelectorAll(".stat").forEach(s => {
+    s.classList.toggle("selected", !!state.quick && state.quick===s.dataset.q);
+    s.onclick = () => { const q = s.dataset.q; const prev = state.quick; resetFilters();
+      state.quick = prev===q ? null : q || null; render();
+      document.getElementById("list").scrollIntoView({block:"start"});
+    };
+  });
 }
 
 function renderTimeline() {
-  const W = 1000, H = 120, L = 30, R = 20, span = 120;
+  const W = 1000, L = 30, R = 20, span = 120;
   const x = d => L + (W-L-R) * d / span;
-  const pts = data.jobs.map(j => ({j, d:daysLeft(j.deadline)})).filter(p => p.d !== null && p.d >= 0 && p.d <= span)
+  const visible = filtered().filter(live);
+  const pts = visible.map(j => ({j, d:daysLeft(j.deadline)})).filter(p => p.d !== null && p.d >= 0 && p.d <= span)
     .sort((a,b) => a.d - b.d);
+  const rows = [];
+  for (const p of pts) {
+    let i = 0;
+    while (rows[i] !== undefined && x(p.d)-rows[i] < 22) i++;
+    rows[i] = x(p.d); p.lane = i;
+  }
+  const H = Math.max(120,80+20*rows.length);
   let ticks = "";
   for (let m = 0; m <= 4; m++) {
     const dt = new Date(today.getFullYear(), today.getMonth()+m, 1);
@@ -216,16 +296,13 @@ function renderTimeline() {
     ticks += `<line x1="${x(d)}" x2="${x(d)}" y1="20" y2="${H-24}" stroke="#ececf0"/>
       <text x="${x(d)}" y="${H-8}" font-size="12" fill="#6e6e73" text-anchor="middle">${dt.getMonth()+1}月</text>`;
   }
-  const lanes = []; // simple stacking so close dots don't overlap
   const dots = pts.map(p => {
-    let lane = 0; while (lanes[lane] !== undefined && x(p.d) - lanes[lane] < 22) lane++;
-    lanes[lane] = x(p.d);
-    const y = 70 - lane*20, u = urgency(p.d);
+    const y = H - 50 - p.lane*20;
     return `<g class="dot" data-id="${esc(p.j.id)}"><title>${esc(p.j.org)} · ${esc(p.j.deadline)}（还剩 ${p.d} 天）</title>
       <circle cx="${x(p.d)}" cy="${y}" r="7" fill="${color(p.j.region)}" stroke="#fff" stroke-width="2"/></g>`;
   }).join("");
-  const later = data.jobs.filter(j => (daysLeft(j.deadline) ?? -1) > span).length;
-  const rolling = data.jobs.filter(j => daysLeft(j.deadline) === null).length;
+  const later = visible.filter(j => (daysLeft(j.deadline) ?? -1) > span).length;
+  const rolling = visible.filter(j => daysLeft(j.deadline) === null).length;
   document.getElementById("tl").innerHTML = `<svg viewBox="0 0 ${W} ${H}">
     <rect x="${x(0)}" y="20" width="${x(30)-x(0)}" height="${H-44}" fill="#f5f5f7"/>
     ${ticks}
@@ -235,20 +312,20 @@ function renderTimeline() {
     <text x="${x(30)-4}" y="34" font-size="11" fill="#6e6e73" text-anchor="end">30 天内</text>
     ${dots}</svg>
     <div class="legend">另有 ${later} 个 4 个月后截止、${rolling} 个招满为止或未注明 ·
-    ${Object.entries(REGION_COLOR).map(([r,c]) => `<span style="color:${c}">●</span> ${r}`).join("　")}</div>`;
+    ${Object.entries(REGION_COLOR).filter(([r])=>visible.some(j=>j.region===r)).map(([r,c]) => `<span style="color:${c}">●</span> ${r}`).join("　")}</div>`;
   document.querySelectorAll(".tl .dot").forEach(g => { g.onclick = () => jumpTo(g.dataset.id); g.onmouseenter = () => hl([g.dataset.id], true); g.onmouseleave = () => hl([g.dataset.id], false); });
 }
 
 function jumpTo(id) {
-  state = {...state, region:"全部", type:"全部", q:"", quick:null, view:"cards"}; render();
+  state.view="cards"; if (status[id]==="放弃") state.hide="0"; render();
   const el = document.getElementById("job-"+id); if (!el) return;
   el.scrollIntoView({behavior:"smooth", block:"center"});
   el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1600);
 }
 
 function renderControls() {
-  const regions = ["全部", ...new Set(data.jobs.map(j => j.region))];
-  const types = ["全部", ...new Set(data.jobs.map(j => j.type))];
+  const regions = ["全部", ...new Set(scoped().map(j => j.region))];
+  const types = ["全部", ...new Set(scoped().map(j => j.type))];
   const chips = (key, list) => list.map(v => `<button class="chip ${state[key]===v?"on":""}" data-k="${key}" data-v="${esc(v)}">${esc(v)}</button>`).join("");
   document.getElementById("controls").innerHTML = `
     <span class="lbl">地区</span>${chips("region", regions)}<span class="sep"></span><span class="lbl">类型</span>${chips("type", types)}
@@ -262,33 +339,40 @@ function renderControls() {
     <span class="seg"><button class="chip ${state.view==="cards"?"on":""}" data-k="view" data-v="cards">卡片</button><button class="chip ${state.view==="board"?"on":""}" data-k="view" data-v="board">申请看板</button></span></div>`;
   document.querySelectorAll("#controls .chip").forEach(b => b.onclick = () => { state[b.dataset.k] = b.dataset.v; if (b.dataset.k !== "view") state.quick = null; render(); });
   const q = document.getElementById("q");
-  q.oninput = () => { state.q = q.value; renderView(); renderMap(); writeHash(); };
+  q.oninput = () => { state.q = q.value; renderView(); renderMap(); renderTimeline(); writeHash(); };
   document.getElementById("sort").onchange = e => { state.sort = e.target.value; renderView(); writeHash(); };
 }
 
 function card(j, compact) {
   const d = daysLeft(j.deadline), u = urgency(d);
-  const cd = d === null ? `<b style="font-size:15px">${esc(j.deadline)}</b>`
+  const cd = j.closed ? '<b style="font-size:15px">已停招</b>' : d === null ? `<b style="font-size:15px">${esc(j.deadline)}</b>`
            : d < 0 ? `<b style="font-size:15px">已截止</b>${esc(j.deadline)}` : `<b>${d}<small>天</small></b>${esc(j.deadline)}`;
   const m = j.match||0, mbar = [1,2,3,4,5].map(i => `<i class="${i<=m?"f":""}"></i>`).join("");
   const meta = [`<span class="rg" style="color:${color(j.region)}">${esc(j.region)}</span>`, esc(j.type), j.location?esc(j.location):null]
-    .filter(Boolean).join('<span class="dotsep">·</span>') + (j.added===data.updated?'<span class="dotsep">·</span><span class="new">新</span>':"");
-  return `<div class="card ${u==="past"?"past":""}" id="job-${esc(j.id)}" draggable="${compact}" data-id="${esc(j.id)}">
+    .filter(Boolean).join('<span class="dotsep">·</span>') + (freshJob(j)?'<span class="dotsep">·</span><span class="new">新</span>':"");
+  return `<div class="card ${!live(j)?"past":""}" id="job-${esc(j.id)}" draggable="${compact}" data-id="${esc(j.id)}">
     <div class="top"><div class="meta">${meta}</div><div class="cd ${u}">${cd}</div></div>
     <div class="org">${esc(j.org)}</div>
     <div class="title"><a href="${esc(j.url)}" target="_blank" rel="noopener">${esc(j.title)}</a></div>
+    <div class="facts">${[j.field,j.pay].filter(Boolean).map(t=>`<span class="${t===j.pay?"pay":""}">${esc(t)}</span>`).join("")}</div>
     <div class="match"><span class="mbar">${mbar}</span>匹配度 ${m}/5</div>
     ${j.why?`<div class="why">${esc(j.why)}</div>`:""}
+    ${j.risk?`<div class="risk">需核实 · ${esc(j.risk)}</div>`:""}
+    ${j.checked?`<div class="check">${j.posted?"发布 "+esc(j.posted)+" · ":""}核查 ${esc(j.checked)}</div>`:""}
     ${notes[j.id]?`<div class="note-preview" data-note="${esc(j.id)}" title="点击编辑">${esc(notes[j.id])}</div>`:""}
     <div class="foot">
       <select data-id="${esc(j.id)}" class="status">${STATUSES.map(s => `<option ${st(j)===s?"selected":""}>${s}</option>`).join("")}</select>
-      ${isDate(j.deadline) && d >= 0 ? `<button class="btn ics" data-id="${esc(j.id)}">加到日历</button>` : ""}
+      ${!j.closed && isDate(j.deadline) && d >= 0 ? `<button class="btn ics" data-id="${esc(j.id)}">加到日历</button>` : ""}
       <button class="btn" data-note="${esc(j.id)}">${notes[j.id]?"编辑备注":"备注"}</button>
     </div></div>`;
 }
 
 function renderView() {
   const jobs = filtered(), v = document.getElementById("view");
+  const label = state.view==="board" ? "已标记 "+jobs.filter(j=>st(j)!=="未标记").length : "显示 "+jobs.length;
+  document.getElementById("results").innerHTML = tracks[state.track]+" · "+label+" 条"+
+    (state.quick || state.q || state.type!=="全部" || state.region!=="全部" ? '<button class="btn" id="clear">清除筛选 ×</button>' : '');
+  document.getElementById("clear")?.addEventListener("click",()=>{resetFilters();render()});
   if (state.view === "board") {
     const tracked = jobs.filter(j => st(j) !== "未标记");
     v.innerHTML = `<div class="board">${BOARD_COLS.map(c => {
@@ -307,7 +391,7 @@ function renderView() {
   }
   document.querySelectorAll("select.status").forEach(s => s.onchange = () => {
     if (s.value === "未标记") delete status[s.dataset.id]; else status[s.dataset.id] = s.value;
-    saveStatus(); renderStats(); if (state.view === "board") renderView(); });
+    saveStatus(); render(); });
   document.querySelectorAll(".ics").forEach(b => b.onclick = () => ics(data.jobs.find(j => j.id === b.dataset.id)));
   document.querySelectorAll("#view .card").forEach(c => { c.onmouseenter = () => hl([c.dataset.id], true); c.onmouseleave = () => hl([c.dataset.id], false); });
   document.querySelectorAll("[data-note]").forEach(b => b.onclick = () => editNote(b.dataset.note));
@@ -332,7 +416,7 @@ function importMarks(file) {
 }
 function ics(j) {
   const d = j.deadline.replace(/-/g, ""), next = new Date(j.deadline+"T00:00:00"); next.setDate(next.getDate()+1);
-  const d2 = next.toISOString().slice(0,10).replace(/-/g, "");
+  const d2 = [next.getFullYear(),String(next.getMonth()+1).padStart(2,"0"),String(next.getDate()).padStart(2,"0")].join("");
   const clean = s => s.replace(/[,;\\]/g, m => "\\"+m).replace(/\n/g, " ");
   const body = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//job-board//CN","BEGIN:VEVENT",
     `UID:${j.id}@job-board`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g,"").slice(0,15)}Z`,
@@ -350,7 +434,7 @@ function hl(ids, on) {
   ids.forEach(id => {
     document.getElementById("job-"+id)?.classList.toggle("hl", on);
     document.querySelector(`.tl .dot[data-id="${CSS.escape(id)}"]`)?.classList.toggle("hl", on);
-    markerById[id]?.getElement()?.querySelector(".pin")?.classList.toggle("hl", on);
+    markerById[id]?.forEach(m=>m.getElement()?.querySelector(".pin")?.classList.toggle("hl", on));
   });
 }
 function renderMap() {
@@ -378,7 +462,7 @@ function renderMap() {
   }
   layer.clearLayers(); markerById = {};
   const groups = {};
-  filtered().filter(j => typeof j.lat === "number").forEach(j => {
+  filtered().flatMap(j => j.sites?.length ? j.sites.map(([lat,lng])=>({...j,lat,lng})) : [j]).filter(j => Number.isFinite(j.lat) && Number.isFinite(j.lng)).forEach(j => {
     const k = j.lat.toFixed(2)+","+j.lng.toFixed(2); (groups[k] = groups[k] || []).push(j); });
   const pts = [];
   Object.values(groups).forEach(list => {
@@ -390,9 +474,9 @@ function renderMap() {
         <div class="o">${esc(j.org)}</div><div>${esc(j.title)}</div>
         <div class="m">${d===null?esc(j.deadline):d<0?"已截止":`还剩 ${d} 天 · ${esc(j.deadline)}`} · 匹配度 ${j.match||0}/5</div>
         <a data-jump="${esc(j.id)}">查看卡片 ›</a></div>`; }).join("");
-    const mk = L.marker([j0.lat, j0.lng], {icon, riseOnHover:true}).bindPopup(html, {maxWidth:320})
+    const mk = L.marker([j0.lat, j0.lng], {icon, riseOnHover:true}).bindPopup(html, {maxWidth:320,maxHeight:270})
       .bindTooltip(list.map(j => esc(j.org)).join("<br>"), {direction:"top", offset:[0,-size/2]}).addTo(layer);
-    list.forEach(j => markerById[j.id] = mk);
+    list.forEach(j => (markerById[j.id] ??= []).push(mk));
     mk.on("mouseover", () => hl(list.map(j => j.id), true)); mk.on("mouseout", () => hl(list.map(j => j.id), false));
     pts.push([j0.lat, j0.lng]);
   });
@@ -400,20 +484,56 @@ function renderMap() {
   else if (pts.length === 1) map.setView(pts[0], 5);
 }
 document.addEventListener("click", e => { const a = e.target.closest("[data-jump]"); if (a) { map && map.closePopup(); jumpTo(a.dataset.jump); } });
-function render() { renderStats(); renderMap(); renderTimeline(); renderControls(); renderView(); writeHash(); }
+function render() { renderTracks(); renderStats(); renderMap(); renderTimeline(); renderControls(); renderView(); writeHash(); }
 document.addEventListener("keydown", e => {
-  const q = document.getElementById("q");
+  const q = document.getElementById("q"); if (!q) return;
   if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") { e.preventDefault(); q.focus(); q.select(); }
-  if (e.key === "Escape" && document.activeElement === q) { q.value = ""; state.q = ""; renderView(); renderMap(); writeHash(); q.blur(); }
+  if (e.key === "Escape" && document.activeElement === q) { q.value = ""; state.q = ""; renderView(); renderMap(); renderTimeline(); writeHash(); q.blur(); }
 });
 new IntersectionObserver(([e]) => document.getElementById("controls").classList.toggle("stuck", e.intersectionRatio < 1),
   {threshold:[1], rootMargin:"-1px 0px 0px 0px"}).observe(document.getElementById("controls"));
 
-fetch("jobs.json", {cache:"no-store"}).then(r => r.json()).then(d => {
-  data = d; document.getElementById("upd").textContent = d.updated; render();
-  const soon = d.jobs.filter(j => { const x = daysLeft(j.deadline); return x !== null && x >= 0 && x <= 14; }).length;
+// Separate feeds allow independent updates without overwriting the original board.
+async function readFeed(path) {
+  const r = await fetch(path, {cache:"no-store",signal:window.AbortSignal?.timeout?.(15000)});
+  if (!r.ok) throw Error(path);
+  const d = await r.json();
+  if (!isDate(d.updated) || !Array.isArray(d.jobs) || !d.jobs.every(j =>
+    j && j.id && typeof j.added==="string" && j.org && j.title && /^https?:\/\//i.test(j.url))) throw Error(path);
+  return d;
+}
+function mergeFeeds(feeds) {
+  const jobs = [], seen = new Map();
+  for (const j of feeds.flatMap(f=>f.jobs)) {
+    const url = new URL(j.url);
+    for (const k of [...url.searchParams.keys()]) if (/^utm_|^gh_src$|^shareId$/i.test(k)) url.searchParams.delete(k);
+    url.searchParams.sort();
+    const keys = ["id:"+j.id, "role:"+(j.org+"|"+j.title+"|"+j.location).toLowerCase().replace(/\s/g,""),
+      "url:"+url.href.replace(/\/$/,"")+"|"+j.title.toLowerCase().replace(/\s/g,"")];
+    const prior = keys.map(k=>seen.get(k)).find(Boolean);
+    if (prior) {
+      if ((notes[j.id] || status[j.id]) && !notes[prior.id] && !status[prior.id]) prior.id=j.id;
+      if(j.added<prior.added) prior.added=j.added;
+      continue;
+    }
+    const row = {...j}; jobs.push(row); keys.forEach(k=>seen.set(k,row));
+  }
+  return {updated:feeds.map(f=>f.updated).sort().pop(),jobs};
+}
+async function init() {
+  const results = await Promise.allSettled(["jobs.json","supplement.json"].map(readFeed));
+  const feeds = results.filter(r=>r.status==="fulfilled").map(r=>r.value);
+  const sources = document.getElementById("sources");
+  sources.textContent = results.map((r,i)=>(i?"企业与补充岗位":"原有岗位")+" "+(r.value?.updated || "加载失败，请刷新")).join(" · ");
+  if (!feeds.length) return;
+  data = mergeFeeds(feeds);
+  if (!Object.prototype.hasOwnProperty.call(tracks,state.track)) state.track="all";
+  document.getElementById("upd").textContent = data.updated;
+  render();
+  const soon = data.jobs.filter(j => live(j) && (daysLeft(j.deadline) ?? Infinity)<=14).length;
   if (soon) document.title = `(${soon}) 招聘追踪 · Job Tracker`;
-});
+}
+init();
 </script>
 </body>
 </html>
