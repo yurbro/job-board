@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30",
+ "updated": "2026-12-31",
  "jobs": [
   {
    "id": "msca-pf-2027",
@@ -420,6 +420,21 @@
    "why": "成都、明确招控制科学/自动化/AI 博士，入职按副教授薪酬；民办本科，平台有限，可作保底",
    "lat": 30.83,
    "lng": 103.86
+  },
+  {
+   "id": "cuhk-seem-faculty-2027",
+   "region": "香港",
+   "type": "教职",
+   "location": "香港",
+   "org": "香港中文大学 系统工程与工程管理学系",
+   "title": "Professor / Associate Professor / Assistant Professor（AI / 机器学习、数据挖掘、金融科技、运筹；2027 年 8 月入职）",
+   "deadline": "招满为止",
+   "url": "https://www.se.cuhk.edu.hk/category/recruit",
+   "added": "2026-12-31",
+   "match": 3,
+   "why": "港中文教职，AI/机器学习是重点方向之一，可从数据驱动建模和贝叶斯优化切入；不招控制方向，竞争激烈",
+   "lat": 22.42,
+   "lng": 114.21
   }
  ]
 }
